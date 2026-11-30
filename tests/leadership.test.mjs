@@ -133,7 +133,7 @@ test('every hospital is led by the Chairman and the CEO, then its own head', asy
   assert.deepEqual(names('Alappuzha'), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Rajesh Kumar B']);
   const [chair, , kollam] = hospitalLeaders([], 'Kollam');
   assert.equal(chair.href, '/about#leadership-dr-v-k-pradeep-kumar');
-  assert.equal(chair.photo, '/leadership/dr-v-k-pradeep-kumar-head.webp');
+  assert.equal(chair.photo, '/leadership/team/dr-v-k-pradeep-kumar.webp');
   assert.equal(kollam.role, 'Kinder Hospitals Kollam');
   assert.equal(kollam.href, null);
   // Rajesh Kumar B's profile page (supplied by the site) gives a linked card
@@ -142,7 +142,7 @@ test('every hospital is led by the Chairman and the CEO, then its own head', asy
   assert.deepEqual(aranmula.map((l) => l.name), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Rajesh Kumar B', 'Sojo P. Devaraj']);
   const rajesh = aranmula[2];
   assert.equal(rajesh.href, undefined);
-  assert.equal(rajesh.photo, '/leadership/rajesh-kumar-b-head.webp');
+  assert.equal(rajesh.photo, '/leadership/rajesh-kumar-b.webp');
   assert.match(rajesh.role, /^Chief Operating Officer – Cluster Head/);
   assert.match(rajesh.summary, /^Rajesh Kumar B brings 23 years/);
   // Sojo P. Devaraj's profile page (supplied by the site) likewise
@@ -170,4 +170,18 @@ test('Mr Basanta Kumar Dash is the Chief Financial Officer everywhere', async ()
   const [out] = withSuppliedLeaders([page]);
   assert.doesNotMatch(`${out.body} ${out.excerpt}`, /Financial Controller/i);
   assert.match(out.body, /Chief Financial Officer – Kinder Hospitals[\s\S]*He is the Chief Financial Officer\./);
+});
+
+test('a hospital\'s Leadership cards use the large studio portraits, never a photo chosen in the admin', async () => {
+  const fs = await import('node:fs');
+  const { hospitalLeaders } = await import('../lib/leadership.mjs');
+  const { withSuppliedLeaders } = await import('../lib/supplied-leaders.mjs');
+  for (const centre of ['Kochi', 'Cherthala', 'Alappuzha', 'Aranmula', 'Kollam']) {
+    for (const l of hospitalLeaders(withSuppliedLeaders([]), centre)) {
+      assert.ok(l.photo && !/-head\.webp$/.test(l.photo), `${centre}: ${l.name} ${l.photo}`);
+      assert.ok(fs.existsSync(`public${l.photo}`), l.photo);
+    }
+  }
+  const anto = { slug: 'leadership-mr-anto-twinkle', category: 'Leadership', title: 'Mr. Anto Twinkle', location: 'Kochi', imageUrl: 'https://cdn/anto-admin.jpg', body: 'Mr. Anto Twinkle\n\nA long biography that runs well past sixty characters in all.' };
+  assert.equal(hospitalLeaders([anto], 'Kochi').find((l) => l.slug === anto.slug).photo, 'https://cdn/anto-admin.jpg');
 });
