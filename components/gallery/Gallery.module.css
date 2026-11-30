@@ -13,7 +13,7 @@
 .film {
   position: relative; overflow: hidden; isolation: isolate;
   aspect-ratio: 21 / 9; border-radius: 28px; background: #0B1730;
-  box-shadow: 0 0 0 10px #fff, 0 0 0 11px #EADFE3, 0 50px 90px -46px rgba(19,33,59,.8);
+  box-shadow: 0 0 0 1px rgba(19,33,59,.08), 0 50px 90px -46px rgba(19,33,59,.8);
 }
 .filmMedia { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
 .filmCover { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; background: none; color: #fff; text-align: left; }
@@ -123,7 +123,7 @@
   .filmText span { display: none; }
 }
 @media (max-width: 620px) {
-  .film { aspect-ratio: 4 / 3; border-radius: 20px; box-shadow: 0 0 0 6px #fff, 0 0 0 7px #EADFE3, 0 30px 60px -36px rgba(19,33,59,.8); }
+  .film { aspect-ratio: 4 / 3; border-radius: 20px; box-shadow: 0 0 0 1px rgba(19,33,59,.08), 0 30px 60px -36px rgba(19,33,59,.8); }
   .filmCover:focus-visible { border-radius: 20px; }
   .filmShade { background: linear-gradient(0deg, rgba(8,18,40,.85) 0%, rgba(8,18,40,0) 65%); }
   .filmText { max-width: none; right: 20px; }

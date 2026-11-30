@@ -20,7 +20,7 @@ export default function PremiumBirthingCentre({ pages = [], settings = {}, scope
   return <section id="premium-birthing-centre" className={`${styles.section} ${styles.birthingSection}`} aria-labelledby="birthing-title">
     <div className="container">
       <div className={`${styles.top} ${!section.imageUrl ? styles.withoutImage : ''}`}>
-        {section.imageUrl && <figure className={`${styles.heroPhoto} ${styles.birthingPhoto}`}><img src={section.imageUrl} alt={section.imageAlt} loading="lazy" /></figure>}
+        {section.imageUrl && <figure className={styles.heroPhoto}><img src={section.imageUrl} alt={section.imageAlt} loading="lazy" /></figure>}
         <div className={styles.intro}>
           <span className={styles.kicker}>{section.eyebrow}</span>
           <h2 id="birthing-title" className={styles.title}>{section.title}</h2>

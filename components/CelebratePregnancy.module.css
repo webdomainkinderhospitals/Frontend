@@ -23,11 +23,11 @@
 
 /* Independent maternity sections, with uncropped photography. */
 .withoutImage { grid-template-columns: 1fr; }
-.heroPhoto { margin: 0; padding: 12px; background: #fff; border: 1px solid #efdddd; border-radius: 28px; box-shadow: 0 24px 60px -35px #29395188; overflow: hidden; }
-.heroPhoto img { display: block; width: 100%; height: auto; max-height: 480px; object-fit: contain; border-radius: 18px; }
+/* The photo itself, no white mount: rounded corners and a soft shadow */
+.heroPhoto { margin: 0 auto; width: fit-content; max-width: 100%; border-radius: 26px; box-shadow: 0 0 0 1px rgba(41,57,81,.06), 0 30px 60px -36px #293951aa; overflow: hidden; }
+.heroPhoto img { display: block; width: auto; max-width: 100%; height: auto; max-height: 480px; }
 .birthingSection { background: linear-gradient(135deg, #f0f5fc, #fffaf1); }
 .birthingSection .kicker { color: #7c551e; border-color: #e8d5b5; }
-.birthingPhoto { border-color: #e5d9c6; }
 .highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; list-style: none; padding: 0; margin: 24px 0 0; }
 .highlights li { display: flex; align-items: baseline; gap: 9px; color: #253f64; font-size: 14px; line-height: 1.5; }
 .highlights li span { color: #a6752e; }
