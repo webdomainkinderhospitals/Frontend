@@ -18,3 +18,12 @@ test("Tharattazhaku's Season 3 logo is replaced by the current logo", () => {
   assert.equal(page.imageUrl, 'https://www.kinderkochi.com/images/tharatt_left_banner.jpg');
   assert.equal(other.body, 'Nothing here.');
 });
+
+test('the Season 5 logo replaces the logo of 24 Nov 2026 too, and the file is there', async () => {
+  const fs = await import('node:fs');
+  assert.ok(fs.existsSync(`public${THARATTAZHAKU_LOGO}`));
+  assert.match(THARATTAZHAKU_LOGO, /season-5/);
+  const [page] = withCurrentLogos([{ slug: 'x', body: '![Logo](/celebrate-pregnancy/tharattazhaku/tharattazhaku-logo.webp)', imageUrl: THARATTAZHAKU_LOGO }]);
+  assert.equal(page.body, `![Logo](${THARATTAZHAKU_LOGO})`);
+  assert.equal(page.imageUrl, THARATTAZHAKU_LOGO);
+});

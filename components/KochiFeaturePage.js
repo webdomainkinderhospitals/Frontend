@@ -90,7 +90,7 @@ export default function KochiFeaturePage({ page: stored, loc, links: storedLinks
 
     {images.length > 0 && <section className={styles.gallery}><div className="container">
       <span className={styles.kicker}>{brand}</span><h2>Moments &amp; spaces</h2>
-      <div className={styles.galleryGrid}>{images.map((src, i) => <figure key={src}><img src={src} alt={`${page.title} — image ${i + 1}`} loading="lazy" /></figure>)}</div>
+      <div className={styles.galleryGrid}>{images.map((src, i) => <figure key={src} className={/logo/i.test(src) ? styles.logoTile : undefined}><img src={src} alt={`${page.title} — image ${i + 1}`} loading="lazy" /></figure>)}</div>
     </div></section>}
 
     {more.length > 0 && <section className={`container ${styles.explore}`}>
