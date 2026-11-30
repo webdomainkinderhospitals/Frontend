@@ -44,20 +44,20 @@ test('dates, places and stories to read next', () => {
 test('the hospital\'s news archive is always there; the admin\'s copy of a story wins', async () => {
   const { withNewsArchive, SAMPLE_POSTS } = await import('../lib/news.mjs');
   const { NEWS_ARCHIVE } = await import('../lib/news-archive.mjs');
-  assert.equal(NEWS_ARCHIVE.length, 22);
+  assert.equal(NEWS_ARCHIVE.length, 23);
   const samples = [...SAMPLE_POSTS].map((slug, i) => ({ id: i, slug, title: slug, body: '' }));
   // Backend not deployed yet: the three design samples give way to the archive
   const merged = withNewsArchive(samples);
-  assert.equal(merged.length, 22);
+  assert.equal(merged.length, 23);
   assert.ok(merged.every((n) => !SAMPLE_POSTS.has(n.slug)));
   // Backend deployed: its posts (GCS photos, admin edits) replace the bundled copies
   const fromAdmin = { id: 99, slug: 'mom-mix-season-3', title: 'Edited in the admin', imageUrl: 'https://storage.googleapis.com/x.webp' };
   const both = withNewsArchive([fromAdmin, ...samples]);
-  assert.equal(both.length, 22);
+  assert.equal(both.length, 23);
   assert.equal(both.filter((n) => n.slug === 'mom-mix-season-3').length, 1);
   assert.equal(both.find((n) => n.slug === 'mom-mix-season-3').title, 'Edited in the admin');
   // A post the team writes in the admin is kept, and every archive photo exists
-  assert.equal(withNewsArchive([{ id: 5, slug: 'new-camp', title: 'New camp' }]).length, 23);
+  assert.equal(withNewsArchive([{ id: 5, slug: 'new-camp', title: 'New camp' }]).length, 24);
   const fs = await import('node:fs');
   for (const n of NEWS_ARCHIVE) for (const u of [n.imageUrl, ...n.galleryUrls.split('\n').filter(Boolean)]) assert.ok(fs.existsSync(`public${u}`), u);
 });
@@ -79,5 +79,25 @@ test('a Mom Mix story suggests the other Mom Mix seasons first', async () => {
   const { relatedNews, withNewsArchive } = await import('../lib/news.mjs');
   const all = withNewsArchive([]);
   const s3 = all.find((n) => n.slug === 'mom-mix-season-3');
-  assert.deepEqual(relatedNews(all, s3).slice(0, 2).map((n) => n.slug), ['mom-mix-season-2', 'worlds-largest-pregnant-womens-cake-mixing']);
+  assert.deepEqual(relatedNews(all, s3).slice(0, 3).map((n) => n.slug), ['mom-mix-season-4', 'mom-mix-season-2', 'worlds-largest-pregnant-womens-cake-mixing']);
+});
+
+test('Mom Mix Season 4 brings its photos to the Cake Mixing gallery', async () => {
+  const { withNewsArchive, sortedNews } = await import('../lib/news.mjs');
+  const { isCakeMixing } = await import('../lib/news-topics.mjs');
+  const all = sortedNews(withNewsArchive([]));
+  const s4 = all.find((n) => n.slug === 'mom-mix-season-4');
+  assert.ok(isCakeMixing(s4));
+  assert.equal(all.filter(isCakeMixing)[0], s4); // the newest season leads the topic
+  assert.equal(s4.galleryUrls.split('\n').length, 7);
+  // plain data only, as the page's client components need
+  assert.ok(all.every((n) => Object.values(n).every((v) => !(v instanceof RegExp))));
+  // a Season 4 story written in the admin is kept, with these photos added
+  const admin = { id: 7, slug: 'mom-mix-4-oberon', title: 'Mom Mix Season 4 at Oberon Mall', imageUrl: '', galleryUrls: 'https://cdn/a.jpg' };
+  const merged = withNewsArchive([admin]);
+  assert.equal(merged.filter(isCakeMixing).filter((n) => /season[\s-]*4|mix-4/i.test(`${n.slug} ${n.title}`)).length, 1);
+  const kept = merged.find((n) => n.id === 7);
+  assert.equal(kept.imageUrl, '/news-media/mom-mix-season-4/cover.webp');
+  assert.equal(kept.galleryUrls.split('\n').length, 8);
+  assert.equal(kept.galleryUrls.split('\n')[0], 'https://cdn/a.jpg');
 });
