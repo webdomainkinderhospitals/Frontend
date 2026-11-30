@@ -6,7 +6,7 @@
 .accent { color: #D2373C; }
 .badge { display: inline-block; margin-top: 20px; padding: 9px 20px; border-radius: 999px; background: linear-gradient(135deg, #2F62B0, #1B3A73); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 14px 28px -14px rgba(27,58,115,.6); }
 .phases { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 30px); }
-.phases::before { content: ""; position: absolute; left: 6%; right: 6%; top: 27px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #2F62B0, #EE8A2E 50%, #D2373C); }
+.phases::before { content: ""; position: absolute; left: 6%; right: 6%; top: 27px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #5A9E35, #EE7D33 50%, #E0262B); }
 .phase { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
 .marker { position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--tone); box-shadow: 0 0 0 4px var(--tone-soft), 0 14px 26px -12px rgba(19,33,59,.5); }
 .marker svg { width: 28px; height: 28px; fill: currentColor; }
@@ -20,29 +20,104 @@
 .pin svg circle { fill: var(--tone-soft); }
 .phase ul li small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7587; }
 .phase ul li strong { display: block; font-family: var(--display); font-size: 20px; line-height: 1.2; color: var(--tone-ink); }
-.green { --tone: #2F62B0; --tone-soft: #E7EEF9; --tone-ink: #1B3A73; }
-.orange { --tone: #EE8A2E; --tone-soft: #FDEEDF; --tone-ink: #B85F12; }
-.red { --tone: #D2373C; --tone-soft: #FBE3E4; --tone-ink: #B02A2F; }
+/* The artwork's own legend colours: green signed, orange 2026–27, red 2027–28 */
+.green { --tone: #5A9E35; --tone-soft: #EAF5E2; --tone-ink: #3B7420; }
+.orange { --tone: #EE7D33; --tone-soft: #FDEEDF; --tone-ink: #A84C12; }
+.red { --tone: #E0262B; --tone-soft: #FBE3E4; --tone-ink: #A8191D; }
 @media (max-width: 860px) {
   .phases { grid-template-columns: 1fr; gap: 28px; }
-  .phases::before { left: 27px; right: auto; top: 28px; bottom: 28px; width: 3px; height: auto; background: linear-gradient(180deg, #2F62B0, #EE8A2E 50%, #D2373C); }
+  .phases::before { left: 27px; right: auto; top: 28px; bottom: 28px; width: 3px; height: auto; background: linear-gradient(180deg, #5A9E35, #EE7D33 50%, #E0262B); }
   .phase { padding-left: 76px; }
   .marker { position: absolute; left: 0; top: 0; }
   .phase h3 { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .phase ul li { transition: none; } .phase ul li:hover { transform: none; } }
 
-/* The hospital's roadmap artwork, framed */
+/* The hospital's roadmap artwork, framed, with its regions lit in turn */
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .map {
   position: relative; margin: 0; padding: clamp(8px, 1vw, 12px); border-radius: 28px; background: #fff;
   border: 1px solid #E1E8F3; box-shadow: 0 40px 80px -48px rgba(19,33,59,.55), 0 10px 24px -18px rgba(27,58,115,.35);
 }
-.map img { display: block; width: 100%; height: auto; border-radius: 20px; }
-/* Desktop: the artwork says it all. Phones: the stages follow as a list. */
+.stage { position: relative; container-type: inline-size; border-radius: 20px; overflow: hidden; }
+.stage img { display: block; width: 100%; height: auto; }
+
+/* A region's label, risen over the artwork's own as a crisp card */
+.popup {
+  position: absolute; z-index: 2; box-sizing: border-box;
+  margin: -0.45cqw 0 0 -0.45cqw; padding: 0 1.3cqw;
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 1cqw;
+  background: #fff; border: 0.16cqw solid var(--tone); border-radius: 1.7cqw;
+  box-shadow: 0 0 0 0.55cqw color-mix(in srgb, var(--tone) 16%, transparent), 0 2.6cqw 4.4cqw -2.2cqw rgba(19,33,59,.5);
+  opacity: 0; transform: translateY(0.9cqw) scale(.94); transform-origin: 50% 100%;
+  transition: opacity .26s ease-in, transform .26s ease-in;
+  pointer-events: none;
+}
+.on .popup { opacity: 1; transform: none; transition: opacity .32s ease-out, transform .44s cubic-bezier(.2, .9, .3, 1.25); }
+.pinLeft { flex-direction: row; }
+.popupPin { flex: none; width: 3.5cqw; height: 3.5cqw; border-radius: 50%; display: grid; place-items: center; background: var(--tone); box-shadow: 0 0.6cqw 1.2cqw -0.5cqw var(--tone); }
+.popupPin svg { width: 58%; height: 58%; fill: #fff; }
+.popupPin svg circle { fill: var(--tone); }
+.popupText { display: flex; flex-direction: column; line-height: 1.15; text-align: right; flex: 1; min-width: 0; }
+.pinLeft .popupText { text-align: left; }
+.popupText small { font-size: 1.42cqw; font-weight: 600; color: #1D5DA6; }
+.popupText strong { font-family: var(--display); font-size: 1.62cqw; font-weight: 700; color: var(--tone-ink); }
+.popupTag {
+  position: absolute; top: 0; left: 1.3cqw; translate: 0 -55%;
+  padding: 0.3cqw 0.85cqw; border-radius: 999px; background: var(--tone-ink); color: #fff;
+  font-size: 0.92cqw; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+.pinLeft .popupTag { left: auto; right: 1.3cqw; }
+
+/* A region's point on the map: a 44px target around a glowing dot */
+.dot {
+  position: absolute; z-index: 3; width: 44px; height: 44px; translate: -50% -50%;
+  padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 50%;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.dot:focus-visible { outline: 3px solid var(--tone); outline-offset: -6px; }
+.dotCore, .dot::before, .dot::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: clamp(9px, 1.25cqw, 16px); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
+}
+.dotCore { background: var(--tone); box-shadow: 0 0 0 clamp(2px, .3cqw, 4px) #fff, 0 0 1.4cqw var(--tone); transition: scale .3s ease-out; }
+.dot::before { background: var(--tone); opacity: .28; animation: breathe 3.2s ease-in-out infinite; }
+.dot::after { border: 2px solid var(--tone); opacity: 0; }
+.on .dotCore { scale: 1.35; }
+.on .dot::after { animation: ripple 1.6s cubic-bezier(.2, .7, .3, 1) infinite; }
+.on .dot::before { animation: ripple 1.6s cubic-bezier(.2, .7, .3, 1) .5s infinite; }
+@keyframes breathe { 0%, 100% { scale: 1.2; opacity: .2; } 50% { scale: 2; opacity: .32; } }
+@keyframes ripple { 0% { scale: 1; opacity: .75; } 100% { scale: 4.4; opacity: 0; } }
+
+/* The plan's three stages, the one on show lit */
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: clamp(12px, 1.4vw, 18px) clamp(4px, .6vw, 8px) clamp(4px, .6vw, 6px); }
+.legendItem {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px;
+  border: 1px solid #E1E8F3; background: #FAFCFF;
+  transition: background-color .3s ease-out, border-color .3s ease-out, box-shadow .3s ease-out;
+}
+.legendItem.on { background: var(--tone-soft); border-color: color-mix(in srgb, var(--tone) 55%, #fff); box-shadow: 0 16px 30px -24px var(--tone); }
+.legendPin { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--tone-soft); color: var(--tone); transition: background-color .3s ease-out, color .3s ease-out; }
+.legendItem.on .legendPin { background: var(--tone); color: #fff; }
+.legendPin svg { width: 20px; height: 20px; fill: currentColor; }
+.legendPin svg circle { fill: var(--tone-soft); }
+.legendItem.on .legendPin svg circle { fill: var(--tone); }
+.legendItem strong { display: block; font-family: var(--display); font-size: 16px; color: var(--tone-ink); }
+.legendItem small { display: block; margin-top: 2px; font-size: 13.5px; color: #4E5A6E; }
+
+/* Desktop: the artwork and its lit regions. Phones: the stages follow as a
+   list, each place lit along with its point on the map. */
 .section .phases { display: none; }
+.phases li.on { border-color: var(--tone); background: var(--tone-soft); box-shadow: 0 22px 40px -28px var(--tone); transform: translateX(4px); }
 @media (max-width: 760px) {
   .map { border-radius: 18px; padding: 6px; }
-  .map img { border-radius: 13px; }
+  .stage { border-radius: 13px; }
+  .popup, .legend { display: none; }
+  /* the points sit too close to tap here; the list below names them */
+  .dot { pointer-events: none; }
   .section .phases { display: grid; grid-template-columns: 1fr; margin-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popup, .on .popup, .dotCore, .legendItem, .legendPin { transition: none; }
+  .dot::before, .dot::after, .on .dot::before, .on .dot::after { animation: none; }
+  .phases li.on { transform: none; }
 }
