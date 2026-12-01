@@ -101,13 +101,15 @@ test('the profiles sent on 27 Nov 2026 fill in their doctors', async () => {
 test('Dr Chris Placid, Dr Simi Thomas and Dr Charlie Cherian are listed at Aranmula', async () => {
   const { withAranmulaDoctors } = await import('../lib/aranmula-doctors.mjs');
   const atAranmula = (list) => list.filter((d) => /\bAranmula\b/.test(d.location)).map((d) => d.name);
-  // not on the site yet: added at Aranmula (Dr Charlie Cherian only once listed)
+  // not on the site yet: added at Aranmula
   // (the kinderaranmula.com team too, 1 Dec 2026: Dr Ganga M P is already listed)
   const added = withAranmulaDoctors([{ name: 'Dr. Ganga M P', location: 'Aranmula' }]);
-  assert.deepEqual(atAranmula(added), ['Dr. Ganga M P', 'Dr. Aswathi A. S', 'Dr. Milena Kamal', 'Dr. Sethulakshmi S', 'Dr. Jeswin Mary James', 'Dr. Chris Placid', 'Dr. Simi Thomas']);
+  assert.deepEqual(atAranmula(added), ['Dr. Ganga M P', 'Dr. Aswathi A. S', 'Dr. Milena Kamal', 'Dr. Sethulakshmi S', 'Dr. Jeswin Mary James', 'Dr. Chris Placid', 'Dr. Simi Thomas', 'Dr. Charlie Cherian']);
   const by = (n) => added.find((d) => d.name === n);
   assert.equal(by('Dr. Chris Placid').speciality, 'Paediatrics');
   assert.equal(by('Dr. Simi Thomas').speciality, 'Obstetrics & Gynaecology');
+  assert.equal(by('Dr. Charlie Cherian').speciality, 'Anaesthesiology');
+  assert.equal(by('Dr. Charlie Cherian').bio, 'MBBS, MD');
   assert.equal(by('Dr. Jeswin Mary James').bio, 'MBBS, DCH, DNB (Paediatrics)');
   // on the site at another hospital: Aranmula is added to their hospitals
   const moved = withAranmulaDoctors([
@@ -129,4 +131,12 @@ test('Dr Sethulakshmi S\'s updated degrees replace the ones first sent', async (
   for (const d of [a, b]) assert.equal(d.bio, 'MBBS, DNB, MNAMS, FCGSM · Fellowship in Laparoscopy & Cosmetic Gynaecology');
   assert.equal(a.designation, '');
   assert.equal(c.bio, 'MBBS, DNB (typed in the admin)'); // anything else stays
+});
+
+test('Dr Charlie Cherian\'s profile, sent on 1 Dec 2026', async () => {
+  const { withSuppliedProfiles } = await import('../lib/doctor-profiles.mjs');
+  const [c, typed] = withSuppliedProfiles([{ name: 'Dr Charlie Cherian', bio: '' }, { name: 'Dr. Charlie Cherian', fullBio: 'Written in the admin.' }]);
+  assert.equal(c.bio, 'MBBS, MD');
+  assert.match(c.fullBio, /^Dr\. Charlie Cherian is a qualified Anaesthesiologist[\s\S]*critical patient care\.$/);
+  assert.equal(typed.fullBio, 'Written in the admin.');
 });
