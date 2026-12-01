@@ -103,7 +103,7 @@ export default async function AboutPage() {
                   Kinder began in Singapore in 2000 and grew into one of its largest paediatric
                   group practices. In 2011 we brought that experience home to Kerala, opening the
                   first NABH-accredited women &amp; children hospital in Alappuzha. Today the group
-                  has hospitals across Kerala and in Bengaluru, and five clinics in Singapore — every centre
+                  has hospitals across Kerala and five clinics in Singapore — every centre
                   practising under shared protocols, clinical audit and governance.
                 </p>
                 <p>
