@@ -1,19 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { homeGallery, thumbOf, embedOf, isVideo, placeOf } from '@/lib/gallery.mjs';
-import GalleryViewer from './GalleryViewer';
+import { homeGallery, thumbOf, embedOf, placeOf } from '@/lib/gallery.mjs';
 import styles from './Gallery.module.css';
 
 // "Moments at Kinder" on the home page: the featured film plays large where it
-// sits — its cover first, then the video with its controls — and the other
-// items chosen for the home page open in the viewer. All from the admin's
-// Gallery; the section is left out when there is nothing to show.
+// sits — its cover first, then the video with its controls — and "Open the
+// Gallery" follows it straight away (the hospital asked for no photo strip
+// under the film, 1 Dec 2026). From the admin's Gallery, or the built-in
+// Water Birthing film.
 export default function MomentsAtKinder({ gallery = [] }) {
-  const { featured, others } = homeGallery(gallery, 4);
+  const { featured } = homeGallery(gallery, 0);
   const [playing, setPlaying] = useState(false);
-  const [open, setOpen] = useState(null);
-  if (!featured && !others.length) return null;
+  if (!featured) return null;
 
   return (
     <section id="moments" className={styles.moments} aria-labelledby="moments-title">
@@ -49,27 +48,10 @@ export default function MomentsAtKinder({ gallery = [] }) {
           </div>
         )}
 
-        {others.length > 0 && (
-          <ul className={styles.strip} style={{ '--n': others.length }}>
-            {others.map((item, i) => (
-              <li key={item.id}>
-                <button type="button" className={styles.tile} onClick={() => setOpen(i)} aria-label={`${isVideo(item) ? 'Play' : 'View'}: ${item.title}`}>
-                  {thumbOf(item)
-                    ? <img src={thumbOf(item)} alt="" loading="lazy" />
-                    : <video src={`${item.mediaUrl}#t=1`} muted playsInline preload="metadata" aria-hidden="true" />}
-                  {isVideo(item) && <span className={styles.tilePlay} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg></span>}
-                  <span className={styles.tileText}><small>{placeOf(item)}</small><strong>{item.title}</strong></span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
         <div className={styles.more}>
           <a href="/gallery" className={styles.moreLink}>Open the Gallery <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      {open !== null && <GalleryViewer items={others} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </section>
   );
 }

@@ -6,7 +6,7 @@ export default function BrandAmbassador() {
     <section id="brand-ambassador" className={styles.section} aria-labelledby="ambassador-title">
       <div className={`container ${styles.layout}`}>
         <figure className={styles.portrait}>
-          <img src="/home/amala-paul-ambassador.webp" alt="Amala Paul, brand ambassador of Kinder Hospitals" loading="lazy" width={900} height={1200} />
+          <img src="/home/amala-paul-ambassador-cutout.webp" alt="Amala Paul, brand ambassador of Kinder Hospitals" loading="lazy" width={900} height={1200} />
           <figcaption><strong>Amala Paul</strong><span>Brand Ambassador</span></figcaption>
         </figure>
         <div className={styles.copy}>
