@@ -1,14 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-test('the home page plays Amala Paul\'s corporate film silently, and opens it with sound', async () => {
+test('the home page plays Amala Paul\'s corporate film silently behind the headline', async () => {
   const { homeFilm, HOME_FILM } = await import('../lib/home-film.mjs');
   assert.equal(HOME_FILM, 'https://youtu.be/aryui8iY32A');
   const f = homeFilm();
   assert.equal(f.id, 'aryui8iY32A');
   assert.match(f.background, /youtube-nocookie\.com\/embed\/aryui8iY32A\?autoplay=1&mute=1&loop=1&playlist=aryui8iY32A&controls=0/);
   assert.match(f.background, /playsinline=1/);
-  assert.doesNotMatch(f.watch, /mute=1/);
   assert.equal(f.cover, 'https://i.ytimg.com/vi/aryui8iY32A/hqdefault.jpg');
   // an address set in the admin wins; anything that is not a YouTube film keeps this one
   assert.equal(homeFilm('https://www.youtube.com/watch?v=abcdefghijk').id, 'abcdefghijk');
