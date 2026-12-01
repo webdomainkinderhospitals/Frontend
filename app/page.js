@@ -22,7 +22,6 @@ import Support from '@/components/Support';
 import Testimonials from '@/components/Testimonials';
 import News from '@/components/News';
 import Accreditations from '@/components/Accreditations';
-import Locations from '@/components/Locations';
 import Footer from '@/components/Footer';
 import KinderChat from '@/components/KinderChat';
 import ScrollEffects from '@/components/ScrollEffects';
@@ -67,7 +66,6 @@ export default async function HomePage() {
       <Testimonials testimonials={testimonials} />
       <News news={news} />
       <Accreditations />
-      <Locations locations={hospitals} />
       <Roadmap />
       </main>
       <Footer settings={settings} locations={locations} />

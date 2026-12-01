@@ -6,10 +6,13 @@ import styles from './CelebratePregnancy.module.css';
 
 // Celebrate Pregnancy, on the group homepage (and Kochi's page): the
 // introduction beside a slider of the signature experiences — Water Birth,
-// Spandanam — then the other experiences as cards, and the
+// Spandanam, Tharattazhaku — then the other experiences as cards, and the
 // welcome every new family receives. Everything comes from published Content
-// Library pages, so the admin controls what appears.
-const SHOWCASE = [['water-birth', 'water-birthing-suite'], ['spandanam']];
+// Library pages, so the admin controls what appears. Mom-to-be and Antenatal
+// Classes are not shown here (the hospital's request, 1 Dec 2026); their own
+// pages stay.
+const SHOWCASE = [['water-birth', 'water-birthing-suite'], ['spandanam'], ['tharattazhaku']];
+const NOT_HERE = new Set(['mom-to-be', 'antenatal-classes']);
 
 const imageOf = (link) => pregnancyPhoto(link.page);
 const placeOf = (link) => String(link.page.location || 'Kochi').split(',')[0].trim();
@@ -30,7 +33,7 @@ export default function CelebratePregnancy({ pages = [], settings = {}, scope = 
 
   const showcase = SHOWCASE.map((shorts) => section.links.find((l) => shorts.includes(l.short))).filter(Boolean);
   const welcome = section.links.find((link) => link.short === 'first-moments');
-  const cards = section.links.filter((link) => !showcase.includes(link) && link !== welcome);
+  const cards = section.links.filter((link) => !showcase.includes(link) && link !== welcome && !NOT_HERE.has(link.short));
 
   const slides = showcase.map((link) => ({
     key: link.slug, href: link.href, title: link.page.title || link.label, short: (link.page.title || link.label).split(' · ')[0],

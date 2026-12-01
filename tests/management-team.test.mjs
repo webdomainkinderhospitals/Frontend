@@ -102,17 +102,20 @@ test('Dr Chris Placid, Dr Simi Thomas and Dr Charlie Cherian are listed at Aranm
   const { withAranmulaDoctors } = await import('../lib/aranmula-doctors.mjs');
   const atAranmula = (list) => list.filter((d) => /\bAranmula\b/.test(d.location)).map((d) => d.name);
   // not on the site yet: added at Aranmula (Dr Charlie Cherian only once listed)
+  // (the kinderaranmula.com team too, 1 Dec 2026: Dr Ganga M P is already listed)
   const added = withAranmulaDoctors([{ name: 'Dr. Ganga M P', location: 'Aranmula' }]);
-  assert.deepEqual(atAranmula(added), ['Dr. Ganga M P', 'Dr. Chris Placid', 'Dr. Simi Thomas']);
-  assert.equal(added[1].speciality, 'Paediatrics');
-  assert.equal(added[2].speciality, 'Obstetrics & Gynaecology');
+  assert.deepEqual(atAranmula(added), ['Dr. Ganga M P', 'Dr. Aswathi A. S', 'Dr. Milena Kamal', 'Dr. Sethulakshmi S', 'Dr. Jeswin Mary James', 'Dr. Chris Placid', 'Dr. Simi Thomas']);
+  const by = (n) => added.find((d) => d.name === n);
+  assert.equal(by('Dr. Chris Placid').speciality, 'Paediatrics');
+  assert.equal(by('Dr. Simi Thomas').speciality, 'Obstetrics & Gynaecology');
+  assert.equal(by('Dr. Jeswin Mary James').bio, 'MBBS, DCH, DNB (Paediatrics)');
   // on the site at another hospital: Aranmula is added to their hospitals
   const moved = withAranmulaDoctors([
     { name: 'Dr Chris Placid', location: 'Kochi' }, { name: 'Dr. Charlie Cherian', location: 'Cherthala, Alappuzha' },
     { name: 'Dr. Simi Thomas K', location: 'Aranmula' },
   ]);
-  assert.deepEqual(moved.map((d) => d.location), ['Kochi, Aranmula', 'Cherthala, Alappuzha, Aranmula', 'Aranmula']);
-  assert.equal(moved.length, 3);
+  assert.deepEqual(moved.slice(0, 3).map((d) => d.location), ['Kochi, Aranmula', 'Cherthala, Alappuzha, Aranmula', 'Aranmula']);
+  assert.equal(moved.filter((d) => /Chris|Charlie|Simi/.test(d.name)).length, 3); // never a second record
 });
 
 test('Dr Sethulakshmi S\'s updated degrees replace the ones first sent', async () => {
