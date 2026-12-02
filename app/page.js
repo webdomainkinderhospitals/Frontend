@@ -50,9 +50,7 @@ export default async function HomePage() {
       {/* What patients look for first: our specialities and our doctors */}
       <CoeGrid />
       <Doctors doctors={doctors} locations={hospitals} />
-      {/* The hero now plays the film; banners set for the hero slider join the announcements */}
-      <PromoBanner slides={withEventBanners([...promoSlides(settings, 'heroSlide'), ...promoSlides(settings, 'homePromo')]
-        .filter((s, i, all) => all.findIndex((o) => o.image === s.image) === i))} label="Kinder Hospitals announcements" />
+      <PromoBanner slides={withEventBanners(promoSlides(settings, 'homePromo'))} label="Kinder Hospitals announcements" />
       <Stats
         settings={settings}
         hospitals={hospitals.map((loc) => ({ slug: slugOfLocation(loc), name: loc.name }))}
