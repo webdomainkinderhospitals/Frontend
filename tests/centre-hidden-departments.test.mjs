@@ -12,3 +12,10 @@ test('Kinder Cherthala lists only the departments it kept (2 Dec 2026)', async (
   // other centres keep their whole list
   assert.equal(withoutHiddenDepartments(names.map((name) => ({ name })), 'Kochi').length, names.length);
 });
+
+test('Kinder Aranmula drops Maternity, High Risk Pregnancy and Women\'s Wellness (3 Dec 2026)', async () => {
+  const { withoutHiddenDepartments } = await import('../lib/centre-hidden-departments.mjs');
+  const names = ['Obstetrics', 'Maternity', 'High Risk Pregnancy', 'Gynaecology', "Women's Wellness", 'Paediatrics', 'Neonatology', 'Radiology & Diagnostics'];
+  assert.deepEqual(withoutHiddenDepartments(names.map((name) => ({ name })), 'Aranmula').map((s) => s.name),
+    ['Obstetrics', 'Gynaecology', 'Paediatrics', 'Neonatology', 'Radiology & Diagnostics']);
+});

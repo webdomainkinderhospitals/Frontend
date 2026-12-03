@@ -102,9 +102,8 @@ test('Dr Chris Placid, Dr Simi Thomas and Dr Charlie Cherian are listed at Aranm
   const { withAranmulaDoctors } = await import('../lib/aranmula-doctors.mjs');
   const atAranmula = (list) => list.filter((d) => /\bAranmula\b/.test(d.location)).map((d) => d.name);
   // not on the site yet: added at Aranmula
-  // (the kinderaranmula.com team too, 1 Dec 2026: Dr Ganga M P is already listed)
-  const added = withAranmulaDoctors([{ name: 'Dr. Ganga M P', location: 'Aranmula' }]);
-  assert.deepEqual(atAranmula(added), ['Dr. Ganga M P', 'Dr. Aswathi A. S', 'Dr. Milena Kamal', 'Dr. Sethulakshmi S', 'Dr. Jeswin Mary James', 'Dr. Chris Placid', 'Dr. Simi Thomas', 'Dr. Charlie Cherian']);
+  const added = withAranmulaDoctors([{ name: 'Dr. Sethulakshmi S', location: 'Aranmula' }]);
+  assert.deepEqual(atAranmula(added), ['Dr. Sethulakshmi S', 'Dr. Jeswin Mary James', 'Dr. Chris Placid', 'Dr. Simi Thomas', 'Dr. Charlie Cherian']);
   const by = (n) => added.find((d) => d.name === n);
   assert.equal(by('Dr. Chris Placid').speciality, 'Paediatrics');
   assert.equal(by('Dr. Simi Thomas').speciality, 'Obstetrics & Gynaecology');
@@ -139,4 +138,16 @@ test('Dr Charlie Cherian\'s profile, sent on 1 Dec 2026', async () => {
   assert.equal(c.bio, 'MBBS, MD');
   assert.match(c.fullBio, /^Dr\. Charlie Cherian is a qualified Anaesthesiologist[\s\S]*critical patient care\.$/);
   assert.equal(typed.fullBio, 'Written in the admin.');
+});
+
+test('Dr Aswathi A. S, Dr Milena Kamal and Dr Ganga M P are taken off the Aranmula list (3 Dec 2026)', async () => {
+  const { withAranmulaDoctors } = await import('../lib/aranmula-doctors.mjs');
+  const out = withAranmulaDoctors([
+    { name: 'Dr. Aswathi A. S', location: 'Aranmula' }, { name: 'Dr Milena Kamal', location: 'Aranmula' },
+    { name: 'Dr. Ganga M P', location: 'Kollam, Aranmula' }, { name: 'Dr. Ganga Devi', location: 'Kochi' },
+  ]);
+  assert.equal(out.find((d) => /Aswathi|Milena/.test(d.name)), undefined);
+  assert.equal(out.find((d) => d.name === 'Dr. Ganga M P').location, 'Kollam'); // keeps her other hospital
+  assert.equal(out.find((d) => d.name === 'Dr. Ganga Devi').location, 'Kochi'); // another doctor is untouched
+  assert.ok(!out.some((d) => /Aswathi|Milena|Ganga M/.test(d.name) && /Aranmula/.test(d.location)));
 });
