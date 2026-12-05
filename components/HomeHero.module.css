@@ -12,6 +12,12 @@
 .cover {
   width: max(100cqw, calc(100cqh * 16 / 9)); height: max(100cqh, calc(100cqw * 9 / 16));
   transform: translate(-50%, -50%) scale(1.16); object-fit: cover; filter: saturate(1.05);
+  animation: coverDrift 18s ease-in-out infinite alternate;
+}
+/* while the film is not playing, its cover drifts slowly so the hero is never a still */
+@keyframes coverDrift {
+  from { transform: translate(-50%, -50%) scale(1.16); }
+  to { transform: translate(-51.5%, -50.5%) scale(1.22); }
 }
 .film {
   width: max(100cqw, calc(100cqh * 16 / 9)); height: max(100cqh, calc(100cqw * 9 / 16));
@@ -19,6 +25,11 @@
   opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s;
 }
 .film.playing { opacity: 1; visibility: visible; transition: opacity 1.2s ease, visibility 0s; }
+/* the film's own file: no controls of any kind, on any browser */
+.video { object-fit: cover; transform: translate(-50%, -50%); }
+.video::-webkit-media-controls,
+.video::-webkit-media-controls-start-playback-button,
+.video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 .shade {
   position: absolute; inset: 0;
   background:
@@ -56,4 +67,5 @@
 @media (prefers-reduced-motion: reduce) {
   .copy > * { animation: none; }
   .film { transition: none; }
+  .cover { animation: none; }
 }
