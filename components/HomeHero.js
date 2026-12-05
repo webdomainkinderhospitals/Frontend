@@ -23,8 +23,10 @@ function command(iframe, func) {
 export default function HomeHero({ settings = {}, locations = [] }) {
   const film = homeFilm(settings.heroVideoUrl);
   const frame = useRef(null);
+  const video = useRef(null);
   const [motionOk, setMotionOk] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const stall = useRef(null); // a buffering pause, before the cover comes back
   const names = locations.map((l) => l.name).filter(Boolean);
   const seeded = /spanning 5 hospitals across Cherthala/.test(settings.heroSubtitle || '');
   const title = settings.heroTitle || 'Kindness at the heart of <em>every tiny heartbeat</em>';
@@ -39,31 +41,55 @@ export default function HomeHero({ settings = {}, locations = [] }) {
   }, []);
 
   // The YouTube player reports its state to the page once asked to. The film
-  // is shown only while it is actually playing: loading, paused, stopped or
-  // refused autoplay (as Safari can on a Mac or iPhone), the cover stays, so
-  // YouTube's play / pause buttons and loading screen are never seen.
+  // is shown only while it is actually playing: loading, buffering, paused,
+  // stopped or refused autoplay (as Safari can on a Mac or iPhone), the cover
+  // stays, so YouTube's buttons, spinner and loading screen are never seen.
   useEffect(() => {
-    if (!motionOk) return undefined;
+    if (!motionOk || film.file) return undefined;
     const onMessage = (event) => {
       if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(event.origin)) return;
       if (event.source !== frame.current?.contentWindow) return;
       let data = event.data;
       try { if (typeof data === 'string') data = JSON.parse(data); } catch { return; }
-      const state = data?.info?.playerState;
-      if (state === 1) setPlaying(true);
-      else if (typeof state === 'number' && state !== 3) setPlaying(false); // buffering keeps the frame
       // once the player is ready, start it (muted) in case autoplay was held back
-      if (data?.event === 'onReady' || (data?.event === 'initialDelivery')) command(frame.current, 'playVideo');
+      if (data?.event === 'onReady' || data?.event === 'initialDelivery') command(frame.current, 'playVideo');
+      const state = data?.info?.playerState;
+      if (typeof state !== 'number') return;
+      clearTimeout(stall.current);
+      if (state === 1) setPlaying(true);
+      // buffering for more than a moment (a slow phone connection) shows the
+      // cover again instead of YouTube's spinner; a blink at the loop does not
+      else if (state === 3) stall.current = setTimeout(() => setPlaying(false), 700);
+      else setPlaying(false);
     };
     window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [motionOk]);
+    return () => { window.removeEventListener('message', onMessage); clearTimeout(stall.current); };
+  }, [motionOk, film.file]);
 
   const listen = () => {
     const win = frame.current?.contentWindow;
     if (!win) return;
     const hello = () => win.postMessage(JSON.stringify({ event: 'listening', id: 'home-film', channel: 'widget' }), '*');
     hello(); setTimeout(hello, 600); setTimeout(hello, 1600);
+  };
+
+  // The film's own file: muted (so every browser lets it play by itself),
+  // started by hand in case autoplay was held back, and shown once playing.
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !motionOk) return undefined;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    const tryPlay = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    tryPlay();
+    const sync = () => (document.hidden ? v.pause() : tryPlay());
+    document.addEventListener('visibilitychange', sync);
+    return () => { document.removeEventListener('visibilitychange', sync); clearTimeout(stall.current); };
+  }, [motionOk, film.file]);
+  const onVideo = (event) => {
+    clearTimeout(stall.current);
+    if (event.type === 'playing') setPlaying(true);
+    else if (event.type === 'waiting') stall.current = setTimeout(() => setPlaying(false), 700);
+    else setPlaying(false);
   };
 
   // The silent loop pauses in background tabs.
@@ -78,7 +104,17 @@ export default function HomeHero({ settings = {}, locations = [] }) {
   return <section id="home" className={styles.hero} aria-label="Kinder Hospitals">
     <div className={styles.media} aria-hidden="true">
       <img className={styles.cover} src={film.cover} alt="" fetchPriority="high" decoding="async" />
-      {motionOk && <iframe
+      {motionOk && film.file && <video
+        ref={video}
+        className={`${styles.film} ${styles.video}${playing ? ` ${styles.playing}` : ''}`}
+        src={film.file}
+        poster={film.cover}
+        muted autoPlay loop playsInline preload="auto"
+        disablePictureInPicture disableRemotePlayback controls={false}
+        tabIndex={-1}
+        onPlaying={onVideo} onWaiting={onVideo} onPause={onVideo} onError={onVideo}
+      />}
+      {motionOk && !film.file && <iframe
         ref={frame}
         className={`${styles.film}${playing ? ` ${styles.playing}` : ''}`}
         src={film.background}

@@ -13,3 +13,9 @@ test('the home page plays Amala Paul\'s corporate film silently behind the headl
   assert.equal(homeFilm('https://www.youtube.com/watch?v=abcdefghijk').id, 'abcdefghijk');
   assert.equal(homeFilm('not a film').id, 'aryui8iY32A');
 });
+
+test('the film plays from its own file once one is set, else from YouTube', async () => {
+  const { homeFilm, HOME_FILM } = await import('../lib/home-film.mjs');
+  assert.equal(homeFilm().file, '');
+  assert.equal(homeFilm(HOME_FILM, ' https://cdn.example/amala-paul.mp4 ').file, 'https://cdn.example/amala-paul.mp4');
+});
