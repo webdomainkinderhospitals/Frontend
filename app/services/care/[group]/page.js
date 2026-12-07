@@ -33,7 +33,7 @@ export default async function CareGroupPage({ params }) {
     <SiteChrome content={content}>
       <main>
         <PageHero crumb={g.title} trail={[{ label: 'Specialities', href: '/services' }]} eyebrow="Kinder Hospitals" titleHtml={g.title.replace(/&/g, '&amp;')} intro={g.intro} />
-        <ServiceGroup group={g} doctors={content.doctors} icons={icons} heading={false} />
+        <ServiceGroup group={g} doctors={content.doctors} icons={icons} tone={g.id === 'maternity' || g.id === 'children' ? 'red' : 'blue'} />
       </main>
     </SiteChrome>
   );
