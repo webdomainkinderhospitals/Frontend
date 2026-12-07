@@ -224,7 +224,7 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
       >
         <div className="container">
           <div className="hosp-hero-content">
-            {!loc.since && (loc.accreditation || loc.accreditationLogoUrl) ? (
+            {loc.accreditation || loc.accreditationLogoUrl ? (
               <span className="hero-eyebrow hosp-accreditation">
                 {loc.accreditationLogoUrl && <img src={loc.accreditationLogoUrl} alt="" width="28" height="28" />}
                 {loc.accreditation || 'Accredited'}
@@ -264,17 +264,16 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
         </div>
       ) : campaign}
 
-      {/* Kochi: book an appointment, departments, doctors, Water Birth (the
-          Premium Birthing Centre section), news and events, then Celebrate
-          Pregnancy — all set in the admin portal */}
-      {isKochi && <>
-        {bookBanner}
-        {departmentsSection}
-        {doctorsSection}
-        <PremiumBirthingCentre pages={featurePages} settings={settings} scope="kochi" />
-        {newsSection}
-        <CelebratePregnancy pages={featurePages} settings={settings} scope="kochi" />
-      </>}
+      {/* Every centre in the Kochi page's order (the hospital's request,
+          7 Dec 2026): book an appointment, departments, doctors, then news
+          and events. Kochi adds Water Birth (the Premium Birthing Centre
+          section) and Celebrate Pregnancy, set in the admin portal. */}
+      {bookBanner}
+      {departmentsSection}
+      {doctorsSection}
+      {isKochi && <PremiumBirthingCentre pages={featurePages} settings={settings} scope="kochi" />}
+      {newsSection}
+      {isKochi && <CelebratePregnancy pages={featurePages} settings={settings} scope="kochi" />}
 
       {/* About + highlights */}
       <section id="about">
@@ -368,8 +367,6 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
         }]}
       />
 
-      {!isKochi && departmentsSection}
-
       {/* Packages, insurance and consultation for this centre */}
       <section id="patient-services">
         <div className="container">
@@ -400,8 +397,6 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
           </div>
         </div>
       </section>
-
-      {!isKochi && doctorsSection}
 
       {/* Procedures at this centre */}
       {procedures.length > 0 && (
@@ -455,8 +450,6 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
         </section>
       )}
 
-      {!isKochi && newsSection}
-
       {/* Visit us: where the centre is, with its numbers, email and map */}
       {(loc.address || loc.phone || loc.email) && (
         <section className="hosp-visit" id="location">
@@ -496,26 +489,6 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
         </section>
       )}
 
-      {/* CTA (Kochi shows it near the top instead) */}
-      {!isKochi && (
-        <section className="hosp-cta-wrap">
-          <div className="container">
-            <div className="cta-strip">
-              <div>
-                <h3>Visit {name}</h3>
-                <p>
-                  {loc.phone
-                    ? `Call ${loc.phone} or book on WhatsApp — our care coordinators will guide you.`
-                    : 'Book on WhatsApp — our care coordinators will guide you.'}
-                </p>
-              </div>
-              <a href={book} className="btn btn-primary">
-                Book an Appointment →
-              </a>
-            </div>
-          </div>
-        </section>
-      )}
     </main>
   );
 }
