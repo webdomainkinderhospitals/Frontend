@@ -5948,3 +5948,25 @@ body:not(:has(.whatsapp-float)) .kc-panel { bottom: 24px; }
 .svc-faq summary::after { content: '+'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 400; color: var(--accent); }
 .svc-faq[open] summary::after { content: '–'; }
 .svc-faq p { margin: 0 0 18px; color: var(--ink-soft); line-height: 1.75; }
+
+/* ---- Specialities page (7 Dec 2026): every speciality first, as the
+   hospital department panels, then the specialists ---- */
+.svc-panels { display: grid; gap: 22px; }
+.svc-panel { scroll-margin-top: 140px; animation: none; }
+.svc-panel .csm-panel-head h3 { font-size: clamp(22px, 1.2vw + 14px, 30px); }
+.svc-panel-intro { margin: 6px 0 0; max-width: 60ch; color: rgba(255,255,255,.78); font-size: 15px; line-height: 1.6; }
+.svc-jump { display: flex; flex-wrap: wrap; gap: 10px; margin: -6px 0 24px; }
+.svc-jump a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--line); color: var(--primary-dark, #1B3A73); font-weight: 600; font-size: 14px;
+  text-decoration: none; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.svc-jump a small { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #EEF3FB; color: var(--primary, #2F62B0); font-size: 12px; font-weight: 700; }
+.svc-jump a:hover, .svc-jump a:focus-visible { border-color: var(--primary, #2F62B0); transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(27,58,115,.5); }
+.svc-jump .svc-jump-doctors { background: var(--primary-dark, #1B3A73); border-color: var(--primary-dark, #1B3A73); color: #fff; }
+.svc-specialists { background: var(--bg-soft); scroll-margin-top: 120px; }
+.svc-specialists .svc-team:first-of-type { margin-top: 8px; }
+@media (max-width: 640px) {
+  .svc-jump { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 0 16px 4px; scrollbar-width: none; }
+  .svc-jump a { flex: none; }
+}
