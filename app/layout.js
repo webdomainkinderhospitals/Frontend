@@ -1,5 +1,6 @@
 import { Figtree, Inter } from 'next/font/google';
 import './globals.css';
+import BackgroundMusic from '@/components/BackgroundMusic';
 
 // A friendly sans for headlines (close to the Kinder logo's lettering), a
 // neutral sans for everything read at length.
@@ -36,7 +37,10 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <BackgroundMusic />
+      </body>
     </html>
   );
 }
