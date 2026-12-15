@@ -10,16 +10,7 @@ import SpecialityIcon from '@/components/SpecialityIcon';
 import { iconsForList } from '@/lib/speciality-icons.mjs';
 import { centreServicePage, faqSchema, withoutCentreName } from '@/lib/centre-service-pages.mjs';
 import { groupServicePage } from '@/lib/group-service-pages.mjs';
-
-// Specialities shown inside another speciality's page: Maternity includes
-// the gynaecology team (the hospital's request, 15 Dec 2026), whose own
-// specialities sit under Fertility & Gynaecology.
-const INSIDE = {
-  maternity: { title: 'Gynaecology', match: /gyn/i,
-    // not repeated under Related services (the hospital's request, 15 Dec 2026)
-    notRelated: /^obstetrics\s*(&|and)\s*gyn/i,
-    intro: 'Maternity care at Kinder includes our gynaecology team — from pre-pregnancy check-ups and fertility advice to care for women after their baby is born.' },
-};
+import { insideOf } from '@/lib/service-inside.mjs';
 
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -36,15 +27,17 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
   const team = departmentHeadsFirst(loc ? byHospitalOrder(all.filter((d) => atLocation(d, loc.name)), loc.name) : oneCardPerDoctor(all), { oneDepartment: true });
   // Specialities this page includes (Maternity: gynaecology): a centre's own
   // departments on its sub-site, else the group's catalogue.
-  const inside = INSIDE[slugify(svc.name)];
+  const inside = insideOf(svc.name);
+  // the name the page is shown under (Maternity opens as Gynaecology)
+  const shown = inside ? inside.title : svc.name;
   const centreOwn = loc ? (content.specialities || []).filter((sp) => sp.published !== false && atLocation(sp, loc.name)) : [];
   const insideItems = inside
     ? [...new Map((centreOwn.length ? centreOwn : allServices(content.specialities))
-      .filter((i) => inside.match.test(i.name) && i.name !== svc.name)
+      .filter((i) => inside.match.test(i.name) && i.name !== svc.name && !inside.leaveOut.test(i.name))
       .map((i) => [i.name, i])).values()]
     : [];
   const related = svc.group.items.filter((i) => i.name !== svc.name
-    && !(inside?.notRelated && inside.notRelated.test(i.name))
+    && !(inside && inside.leaveOut.test(i.name))
     && !insideItems.some((x) => x.name === i.name));
   // The page's own icon comes first; its related specialities each get another.
   const icons = iconsForList([svc.name, ...related.map((i) => i.name), ...insideItems.map((i) => i.name)]);
@@ -62,25 +55,25 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
   const faqs = page?.faqs || general?.faqs || [];
   // the short description the group's site gives this speciality, where the
   // centre's own entry has none
-  const description = svc.description || specialityDescription(svc.name);
+  const description = inside ? inside.intro : svc.description || specialityDescription(svc.name);
 
   return (
     <main>
       <PageHero
-        crumb={svc.name}
+        crumb={shown}
         eyebrow={loc ? `${svc.group.title} · Kinder ${here}` : svc.group.title}
-        titleHtml={esc(page?.heading || svc.name)}
+        titleHtml={esc(inside ? shown : page?.heading || svc.name)}
         icon={<SpecialityIcon name={svc.name} icon={icons.get(svc.name)} className="page-hero-icon" />}
         homeHref={base || '/'}
         homeLabel={loc ? `Kinder ${here}` : 'Home'}
         trail={[{ label: 'Specialities', href: loc ? `${base}#specialities` : '/services' }]}
         intro={
-          page?.intro ||
+          (inside ? description : page?.intro) ||
           description ||
           general?.intro ||
           (loc
-            ? `${svc.name} at Kinder ${here} — part of our ${svc.group.title.toLowerCase()} care, delivered under the protocols shared across every Kinder centre.`
-            : `${svc.name} at Kinder Hospitals — part of our ${svc.group.title.toLowerCase()} care, delivered under shared protocols across every Kinder centre.`)
+            ? `${shown} at Kinder ${here} — part of our ${svc.group.title.toLowerCase()} care, delivered under the protocols shared across every Kinder centre.`
+            : `${shown} at Kinder Hospitals — part of our ${svc.group.title.toLowerCase()} care, delivered under shared protocols across every Kinder centre.`)
         }
       />
 
@@ -91,7 +84,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
       {faqs.length > 0 && (
         <section className="svc-faq-wrap">
           <div className="container svc-article">
-            <span className="section-eyebrow">{`${svc.name} at Kinder ${own ? here : 'Hospitals'}`}</span>
+            <span className="section-eyebrow">{`${shown} at Kinder ${own ? here : 'Hospitals'}`}</span>
             <h2 className="section-title">Frequently asked <em>questions</em></h2>
             <div className="svc-faqs">
               {faqs.map(([question, answer]) => (
@@ -111,9 +104,8 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
           <div className="container">
             <div className="section-head">
               <div>
-                <span className="section-eyebrow">Inside {svc.name}</span>
-                <h2 id="svc-inside-title" className="section-title">{inside.title}</h2>
-                <p className="section-intro">{inside.intro}</p>
+                <span className="section-eyebrow">Our {inside.title.toLowerCase()} care</span>
+                <h2 id="svc-inside-title" className="section-title">{inside.title} <em>specialities</em></h2>
               </div>
             </div>
             <div className="svc-grid">
@@ -134,7 +126,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
             <div>
               <span className="section-eyebrow">Our specialists</span>
               <h2 className="section-title">
-                Doctors for <em>{inside ? `${svc.name} & ${inside.title}` : svc.name}</em>
+                Doctors for <em>{shown}</em>
               </h2>
               {loc ? (
                 <p className="section-intro">At Kinder {here}</p>
@@ -157,13 +149,13 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
           ) : (
             <div className="cta-strip">
               <div>
-                <h3>Meet our {svc.name} team</h3>
+                <h3>Meet our {shown} team</h3>
                 <p>
                   Our care coordinators will connect you with the right Kinder specialist
-                  for {svc.name}{loc ? ` at Kinder ${here}` : ''}.
+                  for {shown}{loc ? ` at Kinder ${here}` : ''}.
                 </p>
               </div>
-              <a href={enquire(svc.name, here)} target="_blank" rel="noopener" className="btn btn-primary">
+              <a href={enquire(shown, here)} target="_blank" rel="noopener" className="btn btn-primary">
                 Enquire on WhatsApp →
               </a>
             </div>
@@ -206,7 +198,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
         <div className="container">
           <div className="cta-strip">
             <div>
-              <h3>{page?.cta || general?.cta || `Ready to talk to us about ${svc.name}?`}</h3>
+              <h3>{page?.cta || general?.cta || `Ready to talk to us about ${shown}?`}</h3>
               <p>
                 {loc && loc.phone
                   ? `Call ${loc.phone} or message us on WhatsApp — our coordinators at Kinder ${here} will arrange your consultation.`
