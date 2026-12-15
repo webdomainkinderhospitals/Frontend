@@ -1,7 +1,7 @@
 import ContentBody from '@/components/ContentBody';
 import PageHero from '@/components/PageHero';
 import DoctorCard from '@/components/DoctorCard';
-import { doctorsForService, slugify, specialityDescription } from '@/lib/services';
+import { allServices, doctorsForService, slugify, specialityDescription } from '@/lib/services';
 import { byHospitalOrder } from '@/lib/hospital-order.mjs';
 import { departmentHeadsFirst } from '@/lib/lead-doctors.mjs';
 import { oneCardPerDoctor } from '@/lib/doctor-duplicates.mjs';
@@ -10,6 +10,16 @@ import SpecialityIcon from '@/components/SpecialityIcon';
 import { iconsForList } from '@/lib/speciality-icons.mjs';
 import { centreServicePage, faqSchema, withoutCentreName } from '@/lib/centre-service-pages.mjs';
 import { groupServicePage } from '@/lib/group-service-pages.mjs';
+
+// Specialities shown inside another speciality's page: Maternity includes
+// the gynaecology team (the hospital's request, 15 Dec 2026), whose own
+// specialities sit under Fertility & Gynaecology.
+const INSIDE = {
+  maternity: { title: 'Gynaecology', match: /gyn/i,
+    // not repeated under Related services (the hospital's request, 15 Dec 2026)
+    notRelated: /^obstetrics\s*(&|and)\s*gyn/i,
+    intro: 'Maternity care at Kinder includes our gynaecology team — from pre-pregnancy check-ups and fertility advice to care for women after their baby is born.' },
+};
 
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -24,9 +34,20 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
   const here = loc ? loc.name : '';
   const all = doctorsForService(svc.name, content.doctors);
   const team = departmentHeadsFirst(loc ? byHospitalOrder(all.filter((d) => atLocation(d, loc.name)), loc.name) : oneCardPerDoctor(all), { oneDepartment: true });
-  const related = svc.group.items.filter((i) => i.name !== svc.name);
+  // Specialities this page includes (Maternity: gynaecology): a centre's own
+  // departments on its sub-site, else the group's catalogue.
+  const inside = INSIDE[slugify(svc.name)];
+  const centreOwn = loc ? (content.specialities || []).filter((sp) => sp.published !== false && atLocation(sp, loc.name)) : [];
+  const insideItems = inside
+    ? [...new Map((centreOwn.length ? centreOwn : allServices(content.specialities))
+      .filter((i) => inside.match.test(i.name) && i.name !== svc.name)
+      .map((i) => [i.name, i])).values()]
+    : [];
+  const related = svc.group.items.filter((i) => i.name !== svc.name
+    && !(inside?.notRelated && inside.notRelated.test(i.name))
+    && !insideItems.some((x) => x.name === i.name));
   // The page's own icon comes first; its related specialities each get another.
-  const icons = iconsForList([svc.name, ...related.map((i) => i.name)]);
+  const icons = iconsForList([svc.name, ...related.map((i) => i.name), ...insideItems.map((i) => i.name)]);
   const centres = [...new Set(team.flatMap((d) => locationsOf(d)))];
   // A page the hospital has written in full for this speciality, if any. On
   // the group's own page and on any other centre's, the department text
@@ -85,13 +106,35 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
         </section>
       )}
 
+      {insideItems.length > 0 && (
+        <section className="svc-inside" aria-labelledby="svc-inside-title">
+          <div className="container">
+            <div className="section-head">
+              <div>
+                <span className="section-eyebrow">Inside {svc.name}</span>
+                <h2 id="svc-inside-title" className="section-title">{inside.title}</h2>
+                <p className="section-intro">{inside.intro}</p>
+              </div>
+            </div>
+            <div className="svc-grid">
+              {insideItems.map((item) => (
+                <a key={item.name} className="svc-card" href={`${base}/services/${slugify(item.name)}`} title={item.description || undefined}>
+                  <SpecialityIcon name={item.name} icon={icons.get(item.name)} />
+                  <span>{item.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section>
         <div className="container">
           <div className="section-head">
             <div>
               <span className="section-eyebrow">Our specialists</span>
               <h2 className="section-title">
-                Doctors for <em>{svc.name}</em>
+                Doctors for <em>{inside ? `${svc.name} & ${inside.title}` : svc.name}</em>
               </h2>
               {loc ? (
                 <p className="section-intro">At Kinder {here}</p>
