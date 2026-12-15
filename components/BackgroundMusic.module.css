@@ -1,6 +1,6 @@
-/* The music button: a small glass pill at the bottom left, above the
-   back-to-top arrow. Its label shows on hover, while playing, and once on a
-   first visit; on phones it is a round icon. */
+/* The music switch: a small glass pill at the bottom left, above the
+   back-to-top arrow. Its label shows on hover and while on; on phones it is
+   a round icon. */
 .music {
   position: fixed; left: 24px; bottom: 84px; z-index: 41;
   display: inline-flex; align-items: center; gap: 0;
@@ -21,20 +21,19 @@
   font-size: 13.5px; font-weight: 700; letter-spacing: .01em;
   transition: max-width .35s ease, opacity .25s ease, padding .35s ease;
 }
-.music:hover .label, .music:focus-visible .label, .hint .label, .playing .label { max-width: 120px; opacity: 1; padding-right: 16px; }
+.music:hover .label, .music:focus-visible .label, .playing .label { max-width: 120px; opacity: 1; padding-right: 16px; }
 
 /* playing: the brand's deep blue, with four soft equaliser bars */
 .playing { background: linear-gradient(135deg, #1B3A73, #2F62B0); color: #fff; border-color: rgba(255, 255, 255, .55); box-shadow: 0 0 0 3px rgba(47, 98, 176, .18), 0 12px 26px -14px rgba(19, 33, 59, .7); }
 .bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
-.bars i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: eq 1.4s ease-in-out infinite; }
-.bars i:nth-child(2) { animation-delay: -.35s; animation-duration: 1.1s; }
+.bars i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; transform: scaleY(.45); }
+/* the bars move only while the music is actually playing */
+.live .bars i { animation: eq 1.4s ease-in-out infinite; }
+.bars i:nth-child(2) { transform: scaleY(.8); animation-delay: -.35s; animation-duration: 1.1s; }
 .bars i:nth-child(3) { animation-delay: -.7s; animation-duration: 1.6s; }
 .bars i:nth-child(4) { animation-delay: -.2s; animation-duration: 1.25s; }
 @keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 
-/* first visit: a gentle ring once, to say the button is there */
-.hint { animation: ring 2.4s ease-out 2; }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(47, 98, 176, .45); } 100% { box-shadow: 0 0 0 16px rgba(47, 98, 176, 0); } }
 
 @media (max-width: 560px) {
   .music { left: 16px; bottom: 136px; height: 42px; }
@@ -42,7 +41,7 @@
   .music:hover .label, .playing .label { max-width: 0; opacity: 0; padding-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bars i, .hint { animation: none; }
+  .live .bars i { animation: none; }
   .bars i { transform: scaleY(.7); }
   .music, .label { transition: none; }
 }
