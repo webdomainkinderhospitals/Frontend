@@ -3,6 +3,7 @@ import { getContent } from '@/lib/api';
 import { findService } from '@/lib/services';
 import SiteChrome from '@/components/SiteChrome';
 import ServiceBody from '@/components/pages/ServiceBody';
+import { shownName } from '@/lib/service-inside.mjs';
 
 export const revalidate = 60;
 
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }) {
   const svc = findService(content.specialities, slug);
   if (!svc) return { title: 'Services · Kinder Hospitals' };
   return {
-    title: `${svc.name} · Kinder Hospitals`,
+    title: `${shownName(svc.name)} · Kinder Hospitals`,
     description: svc.description || `${svc.name} — ${svc.group.title} care across the Kinder network.`,
   };
 }

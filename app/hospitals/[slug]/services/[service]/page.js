@@ -4,6 +4,7 @@ import { hospitalContext } from '@/lib/hospital';
 import SubSiteChrome from '@/components/SubSiteChrome';
 import ServiceBody from '@/components/pages/ServiceBody';
 import { centreServicePage } from '@/lib/centre-service-pages.mjs';
+import { shownName } from '@/lib/service-inside.mjs';
 
 export const revalidate = 60;
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }) {
   const page = centreServicePage(found.loc, (await params).service);
   return {
     // a page the hospital wrote in full carries its own search title
-    title: page?.metaTitle ? { absolute: page.metaTitle } : `${found.svc.name} · Kinder ${found.loc.name}`,
+    title: page?.metaTitle ? { absolute: page.metaTitle } : `${shownName(found.svc.name)} · Kinder ${found.loc.name}`,
     description: page?.metaDescription || found.svc.description || `${found.svc.name} at Kinder ${found.loc.name}.`,
   };
 }
