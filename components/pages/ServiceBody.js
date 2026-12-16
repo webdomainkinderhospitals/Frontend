@@ -11,6 +11,7 @@ import { iconsForList } from '@/lib/speciality-icons.mjs';
 import { centreServicePage, faqSchema, withoutCentreName } from '@/lib/centre-service-pages.mjs';
 import { groupServicePage } from '@/lib/group-service-pages.mjs';
 import { insideOf } from '@/lib/service-inside.mjs';
+import { centreDepartmentName } from '@/lib/centre-hidden-departments.mjs';
 
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -29,7 +30,9 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
   // departments on its sub-site, else the group's catalogue.
   const inside = insideOf(svc.name);
   // the name the page is shown under (Maternity opens as Gynaecology)
-  const shown = inside ? inside.title : svc.name;
+  // a department a centre shows under a shorter name ("Orthopaedics" at Cherthala)
+  const label = (name) => (loc ? centreDepartmentName(name, loc.name) : name);
+  const shown = inside ? inside.title : label(svc.name);
   const centreOwn = loc ? (content.specialities || []).filter((sp) => sp.published !== false && atLocation(sp, loc.name)) : [];
   const insideItems = inside
     ? [...new Map((centreOwn.length ? centreOwn : allServices(content.specialities))
@@ -62,7 +65,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
       <PageHero
         crumb={shown}
         eyebrow={loc ? `${svc.group.title} · Kinder ${here}` : svc.group.title}
-        titleHtml={esc(inside ? shown : page?.heading || svc.name)}
+        titleHtml={esc(inside || shown !== svc.name ? shown : page?.heading || svc.name)}
         icon={<SpecialityIcon name={svc.name} icon={icons.get(svc.name)} className="page-hero-icon" />}
         homeHref={base || '/'}
         homeLabel={loc ? `Kinder ${here}` : 'Home'}
@@ -112,7 +115,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
               {insideItems.map((item) => (
                 <a key={item.name} className="svc-card" href={`${base}/services/${slugify(item.name)}`} title={item.description || undefined}>
                   <SpecialityIcon name={item.name} icon={icons.get(item.name)} />
-                  <span>{item.name}</span>
+                  <span>{label(item.name)}</span>
                 </a>
               ))}
             </div>
@@ -186,7 +189,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
                   title={item.description || undefined}
                 >
                   <SpecialityIcon name={item.name} icon={icons.get(item.name)} />
-                  <span>{item.name}</span>
+                  <span>{label(item.name)}</span>
                 </a>
               ))}
             </div>
