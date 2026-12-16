@@ -27,7 +27,7 @@ export default function Support() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 12h2l3-9 4 18 3-9h6" /></svg>
             </div>
             <h4>PICU &amp; Surgical ICU</h4>
-            <p>Pediatric intensive care unit and surgical ICU — for the youngest and most complex cases.</p>
+            <p>Paediatric intensive care unit and surgical ICU — for the youngest and most complex cases.</p>
           </div>
           <div className="support-card">
             <div className="support-icon">

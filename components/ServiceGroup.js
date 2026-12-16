@@ -5,8 +5,10 @@ import SpecialityPanel from '@/components/SpecialityPanel';
 // One care group (Maternity & Pregnancy, Fertility & Gynaecology, Children's
 // Care, Allied & Wellness) on its own page: its specialities first, as the
 // department panel, then its specialists.
-export default function ServiceGroup({ group, doctors = [], icons, tone = 'blue' }) {
-  const team = doctorsForGroup(group, doctors);
+// `team` is the whole group, so a doctor whose speciality is left out of the
+// list (lib/services.js) is still among the specialists.
+export default function ServiceGroup({ group, team: teamGroup, doctors = [], icons, tone = 'blue' }) {
+  const team = doctorsForGroup(teamGroup || group, doctors);
   return (
     <>
       <section className="svc-panels-wrap">
