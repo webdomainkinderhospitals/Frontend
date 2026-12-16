@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getContent } from '@/lib/api';
-import { groupServices, SERVICE_GROUPS } from '@/lib/services';
+import { groupServices, listedServices, SERVICE_GROUPS } from '@/lib/services';
 import { iconsForList } from '@/lib/speciality-icons.mjs';
 import SiteChrome from '@/components/SiteChrome';
 import PageHero from '@/components/PageHero';
@@ -26,14 +26,15 @@ export async function generateMetadata({ params }) {
 export default async function CareGroupPage({ params }) {
   const { group } = await params;
   const content = await getContent();
-  const g = groupServices(content.specialities).find((x) => x.id === group);
-  if (!g) notFound();
+  const whole = groupServices(content.specialities).find((x) => x.id === group);
+  if (!whole) notFound();
+  const [g] = listedServices([whole]);
   const icons = iconsForList(g.items.map((item) => item.name));
   return (
     <SiteChrome content={content}>
       <main>
         <PageHero crumb={g.title} trail={[{ label: 'Specialities', href: '/services' }]} eyebrow="Kinder Hospitals" titleHtml={g.title.replace(/&/g, '&amp;')} intro={g.intro} />
-        <ServiceGroup group={g} doctors={content.doctors} icons={icons} tone={g.id === 'maternity' || g.id === 'children' ? 'red' : 'blue'} />
+        <ServiceGroup group={g} team={whole} doctors={content.doctors} icons={icons} tone={g.id === 'maternity' || g.id === 'children' ? 'red' : 'blue'} />
       </main>
     </SiteChrome>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { groupServices, slugify } from '@/lib/services';
+import { groupServices, listedServices, slugify } from '@/lib/services';
 import { siteTree } from '@/lib/site-tree';
 import { centreName, hospitalsOnly, slugOfLocation } from '@/lib/locations';
 import { kochiFeaturePages, menuHighlights, pregnancyPhoto, JOURNEY_PHOTO, PREMIUM_SLUG, BIRTHING_STILL } from '@/lib/kochi-features.mjs';
@@ -57,7 +57,7 @@ export default function Header({ settings, locations: allLocations = [], special
   const features = allFeatures.filter((f) => f.group === 'Celebrate Pregnancy');
   // Spandanam and Mom-to-be, from their Content Library pages.
   const highlights = menuHighlights(pages);
-  const serviceGroups = groupServices(specialities);
+  const serviceGroups = listedServices(groupServices(specialities));
   // The Specialities menu shows its columns side by side, so no icon repeats across them.
   const megaIcons = iconsForList([
     ...serviceGroups.slice(0, 3).flatMap((g) => g.items.slice(0, 8)),

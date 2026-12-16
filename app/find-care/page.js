@@ -1,5 +1,5 @@
 import { getContent } from '@/lib/api';
-import { allServices, groupServices, slugify } from '@/lib/services';
+import { groupServices, listedServices, slugify } from '@/lib/services';
 import { hospitalsOnly, slugOfLocation } from '@/lib/locations';
 import SiteChrome from '@/components/SiteChrome';
 import PageHero from '@/components/PageHero';
@@ -16,11 +16,11 @@ export const metadata = {
 
 export default async function FindCarePage() {
   const content = await getContent();
-  const groups = groupServices(content.specialities);
+  const groups = listedServices(groupServices(content.specialities));
   // One page, one set of pictures: no icon repeats across the groups.
   const icons = iconsForList(groups.flatMap((g) => g.items.map((item) => item.name)));
   const locations = hospitalsOnly(content.locations || []);
-  const total = allServices(content.specialities).length;
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <SiteChrome content={content}>

@@ -1,5 +1,5 @@
 import { getContent } from '@/lib/api';
-import { doctorsForGroup, groupServices } from '@/lib/services';
+import { doctorsForGroup, groupServices, listedServices } from '@/lib/services';
 import SiteChrome from '@/components/SiteChrome';
 import PageHero from '@/components/PageHero';
 import SpecialityPanel from '@/components/SpecialityPanel';
@@ -18,11 +18,14 @@ export const metadata = {
 // care. Each doctor is listed once, under the first group that fits.
 export default async function ServicesPage() {
   const content = await getContent();
-  const groups = groupServices(content.specialities);
+  // Every group for the specialists; the panels leave out the specialities
+  // the hospital asked to hide from the list (lib/services.js).
+  const all = groupServices(content.specialities);
+  const groups = listedServices(all);
   // One page, one set of pictures: no icon repeats across the groups.
   const icons = iconsForList(groups.flatMap((g) => g.items.map((item) => item.name)));
   const seen = new Set();
-  const teams = groups.map((group) => {
+  const teams = all.map((group) => {
     const team = doctorsForGroup(group, content.doctors).filter((d) => {
       const key = d.id ?? d.name;
       return !seen.has(key) && seen.add(key);

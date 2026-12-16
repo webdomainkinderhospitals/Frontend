@@ -1,7 +1,7 @@
 import ContentBody from '@/components/ContentBody';
 import PageHero from '@/components/PageHero';
 import DoctorCard from '@/components/DoctorCard';
-import { allServices, doctorsForService, slugify, specialityDescription } from '@/lib/services';
+import { allServices, doctorsForService, hiddenFromLists, slugify, specialityDescription } from '@/lib/services';
 import { byHospitalOrder } from '@/lib/hospital-order.mjs';
 import { departmentHeadsFirst } from '@/lib/lead-doctors.mjs';
 import { oneCardPerDoctor } from '@/lib/doctor-duplicates.mjs';
@@ -40,6 +40,7 @@ export default function ServiceBody({ svc, content, base = '', loc = null }) {
       .map((i) => [i.name, i])).values()]
     : [];
   const related = svc.group.items.filter((i) => i.name !== svc.name
+    && (loc || !hiddenFromLists(i.name))
     && !(inside && inside.leaveOut.test(i.name))
     && !insideItems.some((x) => x.name === i.name));
   // The page's own icon comes first; its related specialities each get another.
