@@ -26,7 +26,13 @@
 }
 .film.playing { opacity: 1; visibility: visible; transition: opacity 1.2s ease, visibility 0s; }
 /* the film's own file: no controls of any kind, on any browser */
-.video { object-fit: cover; transform: translate(-50%, -50%); }
+/* the film's own file and its still: the hero's exact size, filled */
+.video { width: 100%; height: 100%; object-fit: cover; transform: translate(-50%, -50%); }
+.coverFile { width: 100%; height: 100%; transform: translate(-50%, -50%); animation-name: coverFileDrift; }
+@keyframes coverFileDrift {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50.8%, -50.4%) scale(1.05); }
+}
 .video::-webkit-media-controls,
 .video::-webkit-media-controls-start-playback-button,
 .video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
