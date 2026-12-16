@@ -9,6 +9,7 @@ import { centreName } from '@/lib/locations';
 import { whatsappLink, whatsappNumber } from '@/lib/booking.mjs';
 import DepartmentShowcase from '@/components/DepartmentShowcase';
 import { centreGroups } from '@/lib/centre-departments.mjs';
+import { centreDepartmentName } from '@/lib/centre-hidden-departments.mjs';
 import { procedureHref } from '@/lib/procedures.mjs';
 import CentreServiceMenu from '@/components/CentreServiceMenu';
 import LeadershipTeam from '@/components/LeadershipTeam';
@@ -110,7 +111,7 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
     ? specialityGroups.map((g) => ({
       title: g.title,
       women: g.women,
-      items: g.items.map((d) => ({ name: d.name, description: d.description || '', href: `${base}/services/${specSlug(d.name)}` })),
+      items: g.items.map((d) => ({ name: centreDepartmentName(d.name, loc.name), description: d.description || '', href: `${base}/services/${specSlug(d.name)}` })),
     }))
     : [];
 
@@ -132,7 +133,7 @@ export default function HospitalPage({ loc, hospitalSlug, carePages = [], specia
               image={hero || ''}
               groups={(specialityGroups.length ? specialityGroups : [{ title: '', items: specialities }]).map((g) => ({
                 title: g.title,
-                items: g.items.map((d) => ({ name: d.name, description: d.description || '', href: `${base}/services/${specSlug(d.name)}` })),
+                items: g.items.map((d) => ({ name: centreDepartmentName(d.name, loc.name), description: d.description || '', href: `${base}/services/${specSlug(d.name)}` })),
               }))}
               heading={(
                 <div className="dept-head">

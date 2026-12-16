@@ -19,3 +19,11 @@ test('Kinder Aranmula drops Maternity, High Risk Pregnancy and Women\'s Wellness
   assert.deepEqual(withoutHiddenDepartments(names.map((name) => ({ name })), 'Aranmula').map((s) => s.name),
     ['Obstetrics', 'Gynaecology', 'Paediatrics', 'Neonatology', 'Radiology & Diagnostics']);
 });
+
+test('Kinder Cherthala shows Orthopaedics & Sports Med as Orthopaedics, elsewhere unchanged (16 Dec 2026)', async () => {
+  const { centreDepartmentName } = await import('../lib/centre-hidden-departments.mjs');
+  assert.equal(centreDepartmentName('Orthopaedics & Sports Med', 'Cherthala'), 'Orthopaedics');
+  assert.equal(centreDepartmentName('Orthopaedics & Sports Medicine', 'Cherthala'), 'Orthopaedics');
+  assert.equal(centreDepartmentName('Urology', 'Cherthala'), 'Urology');
+  assert.equal(centreDepartmentName('Orthopaedics & Sports Med', 'Kochi'), 'Orthopaedics & Sports Med');
+});
