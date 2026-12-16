@@ -126,7 +126,7 @@ test('Sivadas T has his written profile on About Us', async () => {
 test('every hospital is led by the Chairman and the CEO, then its own head', async () => {
   const { hospitalLeaders } = await import('../lib/leadership.mjs');
   const names = (centre, pages = []) => hospitalLeaders(pages, centre).map((l) => l.name);
-  assert.deepEqual(names('Kollam'), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Abeesh']);
+  assert.deepEqual(names('Kollam'), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Abeesh Adityan']);
   assert.deepEqual(names('Aranmula'), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Rajesh Kumar B', 'Sojo P. Devaraj']);
   assert.deepEqual(names('Cherthala'), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Rajesh Kumar B']);
   assert.deepEqual(names('Cochin'), ['Dr V. K. Pradeep Kumar', 'Renjith Krishnan', 'Anto Twinkle']);
