@@ -103,7 +103,7 @@ export default function HomeHero({ settings = {}, locations = [] }) {
 
   return <section id="home" className={styles.hero} aria-label="Kinder Hospitals">
     <div className={styles.media} aria-hidden="true">
-      <img className={styles.cover} src={film.cover} alt="" fetchPriority="high" decoding="async" />
+      <img className={`${styles.cover}${film.file ? ` ${styles.coverFile}` : ''}`} src={film.cover} alt="" fetchPriority="high" decoding="async" />
       {motionOk && film.file && <video
         ref={video}
         className={`${styles.film} ${styles.video}${playing ? ` ${styles.playing}` : ''}`}
