@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './BackgroundMusic.module.css';
 
-// Calm background music for the website: an original piece composed for
-// Kinder Hospitals (soft pads, a gentle piano-like melody, D major, 60 bpm),
-// looping seamlessly.
+// Background music for the website: "Fine Day Anthem", the track the
+// hospital chose (30 Dec 2026), about 95 seconds, looping. Its loudness is
+// matched to the earlier calm piece, so the same volume suits it, and its
+// silent ending is trimmed so the loop runs on without a gap.
 //
 // It plays by itself (the hospital's request, 15 Dec 2026): the moment a
 // page opens where the browser allows sound, else with the visitor's first
@@ -14,7 +15,7 @@ import styles from './BackgroundMusic.module.css';
 // every page they open next it carries on from where it was. The button is
 // its off switch (and on again); a visitor's "off" is remembered for their
 // next visit. It pauses while the tab is in the background.
-const SRC = '/audio/kinder-calm.mp3';
+const SRC = '/audio/kinder-fine-day.mp3';
 const VOLUME = 0.32;
 const KEY = 'kinder-music';
 const AT = 'kinder-music-at'; // where the track was, for the next page
